@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice Form</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+body{
+  font-family: Arial;
+  background: #f4f6f9;
+  margin: 0;
+  padding: 10px;
+}
+
+.container{
+  max-width: 900px;
+  width: 100%;
+  margin: auto;
+  background: #fff;
+  padding: 15px;
+  border: 2px solid #000;
+  box-sizing: border-box;
+}
+
+h2{
+  text-align: center;
+  font-size: 20px;
+  margin-bottom: 15px;
+}
+
+.table-wrapper{
+  overflow-x: auto;
+}
+
+table{
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-bottom: 10px;
+  min-width: 700px;
+}
+
+th, td{
+  border: 1px solid #000;
+  padding: 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+input, textarea{
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 12px;
+  background: transparent;
+  resize: none;
+  font-family: sans-serif;
+}
+
+.section{
+  background: #eee;
+  font-weight: bold;
+}
+
+button{
+  display: block;
+  width: 100%;
+  max-width: 250px;
+  margin: 10px auto;
+  padding: 12px;
+  font-size: 14px;
+  cursor: pointer;
+  background: #000;
+  color: #fff;
+  border: none;
+}
+
+.action-btn{
+  padding: 6px 10px;
+  font-size: 12px;
+  width: auto;
+  margin: 2px;
+}
+
+.btn-row{
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.no-print{
+  display: block;
+}
+
+@media (max-width:600px){
+  h2{
+    font-size: 16px;
+  }
+
+  th, td{
+    padding: 4px;
+    font-size: 10px;
+  }
+
+  input, textarea{
+    font-size: 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<button onclick="downloadPDF()" class="no-print">Download PDF</button>
+
+<div class="container" id="invoice">
+
+<h2>TAX INVOICE</h2>
+
+<!-- Order Details -->
+<div class="table-wrapper">
+<table>
+<tr class="section">
+<td>Buyer's Order No</td>
+<td>P.O Date</td>
+<td>Invoice Number</td>
+<td>Date</td>
+</tr>
+<tr>
+<td><input></td>
+<td><input></td>
+<td><input></td>
+<td><input></td>
+</tr>
+</table>
+</div>
+
+<!-- Consigner -->
+<div class="table-wrapper">
+<table>
+<tr class="section">
+<td>Consigner</td>
+<td>Seller (if other than Consignor)</td>
+</tr>
+<tr>
+<td><textarea rows="4"></textarea></td>
+<td><textarea rows="4"></textarea></td>
+</tr>
+</table>
+</div>
+
+<!-- Consignee -->
+<div class="table-wrapper">
+<table>
+<tr class="section">
+<td>Consignee / Service Recipient</td>
+<td>Buyers (if other than consignee)</td>
+</tr>
+<tr>
+<td>
+<b>M/s LUPIN LIMITED</b><br>
+Sector 17, SEZ Mihan Notfd Area, Nagpur 441108<br>
+Plot No. 6A2<br>
+GST NO 27AAACL1069K3ZD<br>
+STATE: (Maharashtra)
+</td>
+<td><textarea rows="4"></textarea></td>
+</tr>
+</table>
+</div>
+
+<!-- Destination -->
+<div class="table-wrapper">
+<table>
+<tr class="section">
+<td>Destination</td>
+<td>LR No / Date</td>
+<td>Transporter</td>
+<td>E-Way Bill No / Date</td>
+</tr>
+<tr>
+<td><input></td>
+<td><input></td>
+<td><input></td>
+<td><input></td>
+</tr>
+</table>
+</div>
+
+<!-- Product Table -->
+<div class="table-wrapper">
+<table id="productTable">
+
+<tr class="section">
+<th>Sr No</th>
+<th>Description</th>
+<th>SAC CODE</th>
+<th>Qty</th>
+<th>UOM</th>
+<th>Rate</th>
+<th>Amount in Rs.</th>
+<th>SGST</th>
+<th>CGST</th>
+<th>IGST Rate</th>
+<th>Amount</th>
+<th>Total Amount</th>
+<th class="no-print">Action</th>
+</tr>
+
+<tbody id="productBody">
+<tr>
+<td>1</td>
+<td><textarea rows="2"></textarea></td>
+<td><input></td>
+<td><input></td>
+<td><input></td>
+<td><input></td>
+<td><input></td>
+<td><input></td>
+<td><input></td>
+<td><input></td>
+<td><input></td>
+<td><input></td>
+<td class="no-print">
+<button class="action-btn no-print" onclick="deleteRow(this)">Delete</button>
+</td>
+</tr>
+</tbody>
+
+</table>
+</div>
+
+<div class="btn-row no-print">
+<button type="button" onclick="addProductRow()">+ Add Product Row</button>
+</div>
+
+<!-- Replace Bank Details section with this (fully editable typing fields) -->
+
+<div class="table-wrapper">
+<table>
+<tr class="section">
+<td colspan="2">Bank Details</td>
+</tr>
+
+<tr>
+<td>
+
+<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+  <label style="width:160px;"><b>Banker's Name :</b></label>
+  <input type="text" placeholder="Enter Banker's Name">
+</div>
+
+<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+  <label style="width:160px;"><b>Address :</b></label>
+  <input type="text" placeholder="Enter Address">
+</div>
+
+<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+  <label style="width:160px;"><b>A/c no :</b></label>
+  <input type="text" placeholder="Enter Account Number">
+</div>
+
+<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+  <label style="width:160px;"><b>IFSC Code :</b></label>
+  <input type="text" placeholder="Enter IFSC Code">
+</div>
+
+<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+  <label style="width:160px;"><b>MICR code :</b></label>
+  <input type="text" placeholder="Enter MICR Code">
+</div>
+
+<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+  <label style="width:160px;"><b>Branch code :</b></label>
+  <input type="text" placeholder="Enter Branch Code">
+</div>
+
+<div style="display:flex; align-items:center; gap:10px;">
+  <label style="width:160px;"><b>Swift code :</b></label>
+  <input type="text" placeholder="Enter Swift Code">
+</div>
+
+</td>
+
+<td>
+
+<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+  <label style="width:130px;"><b>LUT NO :</b></label>
+  <input type="text" placeholder="Enter LUT Number">
+</div>
+
+<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+  <label style="width:130px;"><b>LUT DATE :</b></label>
+  <input type="text" placeholder="Enter LUT Date">
+</div>
+
+<div style="display:flex; align-items:center; gap:10px;">
+  <label style="width:130px;"><b>IEC :</b></label>
+  <input type="text" placeholder="Enter IEC">
+</div>
+
+</td>
+</tr>
+</table>
+</div>
+<!-- Final Section -->
+<div class="table-wrapper">
+<table>
+
+<tr class="section">
+<td colspan="3">
+Total Invoice Value in words (Rs.)
+<textarea rows="2" style="width:100%; border:none; outline:none; background:transparent; font-size:12px; resize:none; font-family:sans-serif;"></textarea>
+</td>
+</tr>
+
+<tr>
+<td colspan="3">
+
+<b>Declaration:</b><br><br>
+
+We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct
+
+Supply meant for supply to SEZ unit for authorized operation under LUT ARN on without payment of Integrated Tax.
+
+
+<div style="margin-top:50px; display:flex; justify-content:flex-end; gap:80px; align-items:flex-start;">
+
+<div style="text-align:center; min-width:180px;">
+<div style="height:60px;"></div>
+<div style="border-top:1px solid #000; padding-top:5px;">
+Signature
+</div>
+</div>
+
+<div style="text-align:center; min-width:150px;">
+<div style="height:60px;"></div>
+<div style="border-top:1px solid #000; padding-top:5px;">
+Date
+</div>
+</div>
+
+</div>
+
+<div style="margin-top:60px; text-align:right;">
+<div style="height:100px;"></div>
+<div>
+For SNS HOUSECHEM
+</div>
+</div>
+
+</td>
+</tr>
+
+</table>
+</div>
+
+</div>
+
+<script>
+function addProductRow() {
+  const tableBody = document.getElementById("productBody");
+  const rowCount = tableBody.rows.length + 1;
+
+  const newRow = `
+    <tr>
+      <td>${rowCount}</td>
+      <td><textarea rows="2"></textarea></td>
+      <td><input></td>
+      <td><input></td>
+      <td><input></td>
+      <td><input></td>
+      <td><input></td>
+      <td><input></td>
+      <td><input></td>
+      <td><input></td>
+      <td><input></td>
+      <td><input></td>
+      <td class="no-print">
+        <button class="action-btn no-print" onclick="deleteRow(this)">Delete</button>
+      </td>
+    </tr>
+  `;
+
+  tableBody.insertAdjacentHTML("beforeend", newRow);
+}
+
+function deleteRow(button) {
+  const row = button.closest("tr");
+  const tableBody = document.getElementById("productBody");
+
+  if (tableBody.rows.length > 1) {
+    row.remove();
+    updateSerialNumbers();
+  } else {
+    alert("At least one product row is required.");
+  }
+}
+
+function updateSerialNumbers() {
+  const rows = document.querySelectorAll("#productBody tr");
+  rows.forEach((row, index) => {
+    row.cells[0].innerText = index + 1;
+  });
+}
+
+function downloadPDF() {
+  const hideItems = document.querySelectorAll(".no-print");
+
+  hideItems.forEach(item => {
+    item.style.display = "none";
+  });
+
+  const element = document.getElementById("invoice");
+
+  const opt = {
+    margin: 5,
+    filename: "invoice.pdf",
+    image: { type: "jpeg", quality: 1 },
+    html2canvas: { scale: 2 },
+    jsPDF: {
+      unit: "mm",
+      format: "a4",
+      orientation: "portrait"
+    }
+  };
+
+  html2pdf().set(opt).from(element).save().then(() => {
+    hideItems.forEach(item => {
+      item.style.display = "block";
+    });
+  });
+}
+</script>
+
+</body>
+</html>
